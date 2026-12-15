@@ -43,7 +43,7 @@ R["dmp_strong_confounding"] = {
     "linear model with batch": score(dmp_linear(m2, g2, bt2)[2], t2),
 }
 
-# classification: honest vs leaky feature selection, real and permuted labels
+# classification: in-fold vs leaky feature selection, real and permuted labels
 rng = np.random.default_rng(0)
 perm = rng.permutation(grp)
 R["classification_auc"] = {

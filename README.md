@@ -2,16 +2,11 @@
 
 A small, tested Python pipeline for DNA-methylation array data (Illumina 450k/EPIC style):
 quality control, probe-type normalisation, batch correction, differential methylation,
-honest classification, and an automatic check of AI-written result summaries.
+leakage-free classification, and an automatic check of AI-written result summaries.
 
 > **Data:** everything here runs on **simulated** data with known ground truth
 > (which CpGs truly differ, which sample is degraded), so each step can be scored.
 > The next step is to run the same pipeline on a public GEO dataset.
-
-```
-python run_all.py   # reproduces every number below in ~10 s
-pytest -q           # 8 tests
-```
 
 ## Pipeline
 
@@ -50,10 +45,10 @@ Statistics are done on **M-values** (logit of beta), which are closer to normal;
 | ComBat with group kept, then t-test | 1.00 | **0.83** |
 | **Linear model with batch covariate** | **0.96** | **0.03** |
 
-Three lessons, all well known in practice:
+The tables show three things:
 1. Ignoring batch turns batch differences into thousands of false "findings".
 2. Correcting batch **without** the biological group removes real signal when the two are confounded (recall falls to 24%).
-3. Correcting batch **with** the group and then testing the corrected data overstates significance (FDR 0.83), as described by Nygaard et al. (2016). Modelling batch as a covariate in the test itself is the safer choice.
+3. Correcting batch **with** the group and then testing the corrected data overstates significance (FDR 0.83), as described by Nygaard et al. (2016). Modelling batch as a covariate in the test avoids both problems.
 
 **Classification (5-fold CV AUC)**
 
@@ -66,7 +61,7 @@ With random labels there is nothing to learn, yet selecting CpGs on all samples 
 
 **Checking a written summary against the data**
 
-A correct three-gene summary passes. A summary with three injected errors (wrong direction, wrong Δβ, a gene with no significant CpG) is rejected with all three errors named. A language model can draft the text, but it cannot add claims the analysis does not support.
+A correct three-gene summary passes. A summary with three injected errors (wrong direction, wrong Δβ, a gene with no significant CpG) is rejected with all three errors named. Any claim the analysis does not support is flagged before the summary is used.
 
 ![PCA before and after batch correction](results/pca_batch.png)
 
@@ -74,6 +69,16 @@ A correct three-gene summary passes. A summary with three injected errors (wrong
 - Simulated data; real arrays have probe cross-reactivity, SNP-affected probes, sex chromosomes and cell-type composition, which are not modelled.
 - The normalisation is a simplified BMIQ-style quantile match, not BMIQ, SWAN or Noob.
 - The ComBat implementation shrinks batch means only (not variances).
+
+## Reproducing the results
+
+```bash
+pip install -e . pytest
+pytest -q
+python run_all.py
+```
+
+`run_all.py` reproduces every number above in about 10 seconds and writes `results/results.json` and the PCA figure.
 
 ## References
 Du et al. (2010), *Comparison of Beta-value and M-value methods*. Johnson, Li & Rabinovic (2007), *ComBat*. Teschendorff et al. (2013), *BMIQ*. Nygaard, Rødland & Hovig (2016), *Methods that remove batch effects while retaining group differences may lead to exaggerated confidence in downstream analyses*. Benjamini & Hochberg (1995).

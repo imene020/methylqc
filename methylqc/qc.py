@@ -34,7 +34,7 @@ def run_qc(beta, detp, det_thr=0.01, min_sample_rate=0.95, min_probe_rate=0.95):
     keep_s &= ~out
     keep_p = probe_call_rate(b[keep_s]) >= min_probe_rate
     b = b[keep_s][:, keep_p]
-    # impute remaining missing values with the probe median (documented choice)
+    # impute remaining missing values with the probe median
     med = np.nanmedian(b, axis=0)
     r, c = np.where(np.isnan(b))
     b[r, c] = med[c]

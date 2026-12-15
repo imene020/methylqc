@@ -1,4 +1,4 @@
-"""Case/control classification with honest cross-validation.
+"""Case/control classification with leakage-free cross-validation.
 
 `cv_auc(..., leaky=True)` selects the top CpGs on ALL samples before cross-validation,
 a common mistake. `leaky=False` selects them inside each training fold.
