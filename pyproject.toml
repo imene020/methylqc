@@ -1,0 +1,8 @@
+[project]
+name = "methylqc"
+version = "0.1.0"
+description = "Tested pipeline for DNA-methylation array data: QC, normalisation, batch correction, differential methylation, honest classification and checks on AI-written summaries"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "scikit-learn", "matplotlib"]
+[tool.setuptools]
+packages = ["methylqc"]

@@ -1,0 +1,102 @@
+{
+  "qc": {
+    "samples_in": 80,
+    "samples_kept": 79,
+    "probes_in": 5000,
+    "probes_kept": 4999,
+    "outliers": 1,
+    "imputed_values": 1594,
+    "true_outlier_removed": true
+  },
+  "dmp": {
+    "raw, t-test": {
+      "called": 2672,
+      "tp": 198,
+      "fp": 2474,
+      "recall": 0.99,
+      "fdr": 0.9258982035928144
+    },
+    "normalised, batch ignored, t-test": {
+      "called": 2643,
+      "tp": 198,
+      "fp": 2445,
+      "recall": 0.99,
+      "fdr": 0.9250851305334846
+    },
+    "ComBat without group (naive), t-test": {
+      "called": 201,
+      "tp": 200,
+      "fp": 1,
+      "recall": 1.0,
+      "fdr": 0.004975124378109453
+    },
+    "ComBat with group protected, t-test": {
+      "called": 259,
+      "tp": 200,
+      "fp": 59,
+      "recall": 1.0,
+      "fdr": 0.2277992277992278
+    },
+    "normalised, linear model with batch": {
+      "called": 214,
+      "tp": 200,
+      "fp": 14,
+      "recall": 1.0,
+      "fdr": 0.06542056074766354
+    }
+  },
+  "dmp_strong_confounding": {
+    "batch ignored": {
+      "called": 3555,
+      "tp": 191,
+      "fp": 3364,
+      "recall": 0.955,
+      "fdr": 0.9462728551336146
+    },
+    "ComBat without group (naive)": {
+      "called": 48,
+      "tp": 48,
+      "fp": 0,
+      "recall": 0.24,
+      "fdr": 0.0
+    },
+    "ComBat with group protected": {
+      "called": 1156,
+      "tp": 200,
+      "fp": 956,
+      "recall": 1.0,
+      "fdr": 0.8269896193771626
+    },
+    "linear model with batch": {
+      "called": 197,
+      "tp": 192,
+      "fp": 5,
+      "recall": 0.96,
+      "fdr": 0.025380710659898477
+    }
+  },
+  "classification_auc": {
+    "real labels, selection inside folds": 1.0,
+    "real labels, selection on all data (leaky)": 1.0,
+    "random labels, selection inside folds": 0.444,
+    "random labels, selection on all data (leaky)": 0.98
+  },
+  "summary_check": {
+    "correct_summary": {
+      "claims": 3,
+      "issues": [],
+      "ok": true
+    },
+    "summary_with_3_injected_errors": {
+      "claims": 3,
+      "issues": [
+        "GENE0604: says hypermethylated but measured \u0394\u03b2 = -0.382",
+        "GENE0501: says \u0394\u03b2 = 0.44 but measured +0.319",
+        "GENE0002: no significant CpG supports this gene"
+      ],
+      "ok": false
+    },
+    "correct_text": "GENE0604 is hypomethylated in cases (\u0394\u03b2 = 0.38). GENE0501 is hypermethylated in cases (\u0394\u03b2 = 0.32). GENE0001 is hypermethylated in cases (\u0394\u03b2 = 0.31).",
+    "faulty_text": "GENE0604 is hypermethylated in cases (\u0394\u03b2 = 0.38). GENE0501 is hypermethylated in cases (\u0394\u03b2 = 0.44). GENE0002 is hypermethylated in cases (\u0394\u03b2 = 0.18)."
+  }
+}

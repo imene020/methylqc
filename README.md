@@ -1,0 +1,79 @@
+# methylqc
+
+A small, tested Python pipeline for DNA-methylation array data (Illumina 450k/EPIC style):
+quality control, probe-type normalisation, batch correction, differential methylation,
+honest classification, and an automatic check of AI-written result summaries.
+
+> **Data:** everything here runs on **simulated** data with known ground truth
+> (which CpGs truly differ, which sample is degraded), so each step can be scored.
+> The next step is to run the same pipeline on a public GEO dataset.
+
+```
+python run_all.py   # reproduces every number below in ~10 s
+pytest -q           # 8 tests
+```
+
+## Pipeline
+
+| Step | Module | What it does |
+|---|---|---|
+| Simulation | `simulate.py` | Bimodal beta values, Infinium I/II probes, case/control DMPs, batch effects (location + scale), failed probes, one degraded sample, gene/region annotation |
+| QC | `qc.py` | Detection p-value masking, sample and probe call rates, robust (MAD) outlier detection, median imputation |
+| Normalisation | `normalize.py` | Per-sample quantile matching of type II onto type I probes (a simplified BMIQ-style step) |
+| Batch correction | `normalize.py` | ComBat-style location/scale correction on M-values with empirical-Bayes shrinkage, optional biological covariate |
+| Differential methylation | `dmp.py` | Welch t-test or per-CpG linear model with batch as covariate, Benjamini–Hochberg FDR |
+| Classification | `classify.py` | L2 logistic regression with feature selection **inside** each CV fold (and a deliberately leaky variant for comparison) |
+| Summary check | `annotation_check.py` | Parses claims like "GENE0123 is hypermethylated (Δβ = 0.21)" and verifies gene, direction and value against the results |
+
+Statistics are done on **M-values** (logit of beta), which are closer to normal; effect sizes are reported as **Δβ**.
+
+## Results (seed 0, 80 samples × 5,000 CpGs, 200 true DMPs, batch partly confounded with group)
+
+**QC:** the degraded sample is detected and removed (79/80 kept), 4,999/5,000 probes kept.
+
+**Differential methylation (FDR < 0.05)**
+
+| Method | Called | True | False | Recall | FDR |
+|---|---|---|---|---|---|
+| Raw, t-test | 2,672 | 198 | 2,474 | 0.99 | **0.93** |
+| Normalised, batch ignored | 2,643 | 198 | 2,445 | 0.99 | 0.93 |
+| ComBat without group, t-test | 201 | 200 | 1 | 1.00 | 0.005 |
+| ComBat with group kept, t-test | 259 | 200 | 59 | 1.00 | 0.23 |
+| **Linear model with batch covariate** | 214 | 200 | 14 | **1.00** | **0.07** |
+
+**With strong confounding** (cases mostly in one batch):
+
+| Method | Recall | FDR |
+|---|---|---|
+| Batch ignored | 0.96 | 0.95 |
+| ComBat without group | **0.24** | 0.00 |
+| ComBat with group kept, then t-test | 1.00 | **0.83** |
+| **Linear model with batch covariate** | **0.96** | **0.03** |
+
+Three lessons, all well known in practice:
+1. Ignoring batch turns batch differences into thousands of false "findings".
+2. Correcting batch **without** the biological group removes real signal when the two are confounded (recall falls to 24%).
+3. Correcting batch **with** the group and then testing the corrected data overstates significance (FDR 0.83), as described by Nygaard et al. (2016). Modelling batch as a covariate in the test itself is the safer choice.
+
+**Classification (5-fold CV AUC)**
+
+| Labels | Selection inside folds | Selection on all data (leaky) |
+|---|---|---|
+| Real case/control | 1.00 | 1.00 |
+| **Random** (no signal) | **0.44** | **0.98** |
+
+With random labels there is nothing to learn, yet selecting CpGs on all samples before cross-validation gives AUC 0.98. Selection must happen inside each fold. (Real-label AUC is 1.00 because the simulated signal is strong.)
+
+**Checking a written summary against the data**
+
+A correct three-gene summary passes. A summary with three injected errors (wrong direction, wrong Δβ, a gene with no significant CpG) is rejected with all three errors named. A language model can draft the text, but it cannot add claims the analysis does not support.
+
+![PCA before and after batch correction](results/pca_batch.png)
+
+## Limitations
+- Simulated data; real arrays have probe cross-reactivity, SNP-affected probes, sex chromosomes and cell-type composition, which are not modelled.
+- The normalisation is a simplified BMIQ-style quantile match, not BMIQ, SWAN or Noob.
+- The ComBat implementation shrinks batch means only (not variances).
+
+## References
+Du et al. (2010), *Comparison of Beta-value and M-value methods*. Johnson, Li & Rabinovic (2007), *ComBat*. Teschendorff et al. (2013), *BMIQ*. Nygaard, Rødland & Hovig (2016), *Methods that remove batch effects while retaining group differences may lead to exaggerated confidence in downstream analyses*. Benjamini & Hochberg (1995).
