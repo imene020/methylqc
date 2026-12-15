@@ -47,8 +47,19 @@ Statistics are done on **M-values** (logit of beta), which are closer to normal;
 
 The tables show three things:
 1. Ignoring batch turns batch differences into thousands of false "findings".
-2. Correcting batch **without** the biological group removes real signal when the two are confounded (recall falls to 24%).
+2. Correcting batch **without** the biological group removes real signal when the two are confounded (recall 0.24 on this dataset, 0.67 ± 0.25 across ten datasets).
 3. Correcting batch **with** the group and then testing the corrected data overstates significance (FDR 0.83), as described by Nygaard et al. (2016). Modelling batch as a covariate in the test avoids both problems.
+
+**Across ten simulated datasets** (seeds 0–9, strong confounding; mean ± standard deviation):
+
+| Method | Recall | FDR |
+|---|---|---|
+| Batch ignored | 0.97 ± 0.01 | 0.94 ± 0.00 |
+| ComBat without group | 0.67 ± 0.25 | 0.00 ± 0.00 |
+| ComBat with group kept, then t-test | 1.00 ± 0.00 | 0.70 ± 0.13 |
+| **Linear model with batch covariate** | **0.98 ± 0.01** | **0.05 ± 0.01** |
+
+On all ten datasets the linear model keeps recall at 0.96 or above and FDR at 0.07 or below. Naive ComBat never produces a false positive, but its recall ranges from 0.24 to 0.98 depending on how the batches fall. The other two methods always have an FDR of 0.45 or more.
 
 **Classification (5-fold CV AUC)**
 
@@ -57,7 +68,19 @@ The tables show three things:
 | Real case/control | 1.00 | 1.00 |
 | **Random** (no signal) | **0.44** | **0.98** |
 
-With random labels there is nothing to learn, yet selecting CpGs on all samples before cross-validation gives AUC 0.98. Selection must happen inside each fold. (Real-label AUC is 1.00 because the simulated signal is strong.)
+With random labels there is nothing to learn, yet selecting CpGs on all samples before cross-validation gives AUC 0.98 (0.96 ± 0.05 across ten datasets, against 0.54 ± 0.07 with selection inside folds). Selection must happen inside each fold.
+
+**Weak signal.** The real-label AUC of 1.00 above reflects a strong simulated signal (200 DMPs). With 25 DMPs and small effects (M-value shifts of 0.15–0.35), closer to an underpowered study, ten datasets give:
+
+| | Mean ± SD |
+|---|---|
+| AUC, selection inside folds | 0.80 ± 0.08 |
+| AUC, selection on all data (leaky) | 0.93 ± 0.06 |
+| AUC, random labels, inside folds | 0.51 ± 0.06 |
+| DMP recall, linear model with batch | 0.08 ± 0.09 |
+| DMP FDR, linear model with batch | 0.12 ± 0.30 |
+
+The classifier still separates cases from controls, but leaky selection inflates the AUC by about 0.12, and very few individual CpGs reach FDR < 0.05. With so few calls, a single false positive moves the FDR a lot, hence its large spread.
 
 **Checking a written summary against the data**
 
@@ -78,7 +101,7 @@ pytest -q
 python run_all.py
 ```
 
-`run_all.py` reproduces every number above in about 10 seconds and writes `results/results.json` and the PCA figure.
+`run_all.py` reproduces every number above in about 10 seconds and writes `results/results.json` (ten-seed results under `over_seeds`) and the PCA figure.
 
 ## References
 Du et al. (2010), *Comparison of Beta-value and M-value methods*. Johnson, Li & Rabinovic (2007), *ComBat*. Teschendorff et al. (2013), *BMIQ*. Nygaard, Rødland & Hovig (2016), *Methods that remove batch effects while retaining group differences may lead to exaggerated confidence in downstream analyses*. Benjamini & Hochberg (1995).

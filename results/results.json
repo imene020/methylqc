@@ -98,5 +98,193 @@
     },
     "correct_text": "GENE0604 is hypomethylated in cases (\u0394\u03b2 = 0.38). GENE0501 is hypermethylated in cases (\u0394\u03b2 = 0.32). GENE0001 is hypermethylated in cases (\u0394\u03b2 = 0.31).",
     "faulty_text": "GENE0604 is hypermethylated in cases (\u0394\u03b2 = 0.38). GENE0501 is hypermethylated in cases (\u0394\u03b2 = 0.44). GENE0002 is hypermethylated in cases (\u0394\u03b2 = 0.18)."
+  },
+  "over_seeds": {
+    "default": {
+      "dmp": {
+        "batch ignored": {
+          "recall": [
+            0.991,
+            0.004
+          ],
+          "fdr": [
+            0.807,
+            0.25
+          ]
+        },
+        "ComBat without group (naive)": {
+          "recall": [
+            0.996,
+            0.006
+          ],
+          "fdr": [
+            0.014,
+            0.019
+          ]
+        },
+        "ComBat with group protected": {
+          "recall": [
+            0.998,
+            0.003
+          ],
+          "fdr": [
+            0.149,
+            0.059
+          ]
+        },
+        "linear model with batch": {
+          "recall": [
+            0.999,
+            0.003
+          ],
+          "fdr": [
+            0.048,
+            0.012
+          ]
+        }
+      },
+      "classification_auc": {
+        "real labels, selection inside folds": [
+          1.0,
+          0.0
+        ],
+        "real labels, selection on all data (leaky)": [
+          1.0,
+          0.0
+        ],
+        "random labels, selection inside folds": [
+          0.543,
+          0.068
+        ],
+        "random labels, selection on all data (leaky)": [
+          0.958,
+          0.053
+        ]
+      }
+    },
+    "strong_confounding": {
+      "dmp": {
+        "batch ignored": {
+          "recall": [
+            0.968,
+            0.011
+          ],
+          "fdr": [
+            0.943,
+            0.003
+          ]
+        },
+        "ComBat without group (naive)": {
+          "recall": [
+            0.67,
+            0.251
+          ],
+          "fdr": [
+            0.0,
+            0.0
+          ]
+        },
+        "ComBat with group protected": {
+          "recall": [
+            1.0,
+            0.0
+          ],
+          "fdr": [
+            0.703,
+            0.125
+          ]
+        },
+        "linear model with batch": {
+          "recall": [
+            0.978,
+            0.012
+          ],
+          "fdr": [
+            0.046,
+            0.012
+          ]
+        }
+      },
+      "classification_auc": {
+        "real labels, selection inside folds": [
+          1.0,
+          0.0
+        ],
+        "real labels, selection on all data (leaky)": [
+          1.0,
+          0.0
+        ],
+        "random labels, selection inside folds": [
+          0.525,
+          0.052
+        ],
+        "random labels, selection on all data (leaky)": [
+          0.961,
+          0.047
+        ]
+      }
+    },
+    "weak_signal": {
+      "dmp": {
+        "batch ignored": {
+          "recall": [
+            0.476,
+            0.192
+          ],
+          "fdr": [
+            0.992,
+            0.004
+          ]
+        },
+        "ComBat without group (naive)": {
+          "recall": [
+            0.036,
+            0.038
+          ],
+          "fdr": [
+            0.1,
+            0.3
+          ]
+        },
+        "ComBat with group protected": {
+          "recall": [
+            0.188,
+            0.127
+          ],
+          "fdr": [
+            0.286,
+            0.303
+          ]
+        },
+        "linear model with batch": {
+          "recall": [
+            0.084,
+            0.088
+          ],
+          "fdr": [
+            0.117,
+            0.299
+          ]
+        }
+      },
+      "classification_auc": {
+        "real labels, selection inside folds": [
+          0.803,
+          0.078
+        ],
+        "real labels, selection on all data (leaky)": [
+          0.925,
+          0.059
+        ],
+        "random labels, selection inside folds": [
+          0.514,
+          0.059
+        ],
+        "random labels, selection on all data (leaky)": [
+          0.928,
+          0.08
+        ]
+      }
+    }
   }
 }

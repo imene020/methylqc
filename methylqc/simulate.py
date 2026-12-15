@@ -39,8 +39,9 @@ def to_beta(m):
 
 
 def simulate(n_per_group=40, n_cpg=5000, frac_dmp=0.04, n_batch=2,
-             batch_shift=0.6, confound=0.25, seed=0):
-    """`confound` in [0, 0.5]: extra probability that cases land in the last batch."""
+             batch_shift=0.6, confound=0.25, effect_range=(0.8, 2.0), seed=0):
+    """`confound` in [0, 0.5]: extra probability that cases land in the last batch.
+    `effect_range`: range of the absolute M-value shift at true DMPs."""
     rng = np.random.default_rng(seed)
     n = 2 * n_per_group
     group = np.repeat([0, 1], n_per_group)
@@ -57,7 +58,7 @@ def simulate(n_per_group=40, n_cpg=5000, frac_dmp=0.04, n_batch=2,
     idx = rng.choice(n_cpg, int(frac_dmp * n_cpg), replace=False)
     true_dmp[idx] = True
     effect = np.zeros(n_cpg)
-    effect[idx] = rng.choice([-1, 1], idx.size) * rng.uniform(0.8, 2.0, idx.size)
+    effect[idx] = rng.choice([-1, 1], idx.size) * rng.uniform(*effect_range, idx.size)
 
     m = mu + rng.normal(0, 1, (n, n_cpg)) * sd + group[:, None] * effect
     # batch effects: location and scale per batch and probe

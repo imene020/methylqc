@@ -67,6 +67,51 @@ bad = (f"{top[0]} is {'hypo' if tab[top[0]] > 0 else 'hyper'}methylated in cases
 R["summary_check"] = {"correct_summary": check_summary(good, tab), "summary_with_3_injected_errors": check_summary(bad, tab),
                       "correct_text": good, "faulty_text": bad}
 
+# stability over seeds: the same analyses on 10 independent simulated datasets
+SEEDS = range(10)
+
+
+def analyse(seed, **sim):
+    d = simulate(seed=seed, **sim)
+    b, ks, kp, _ = run_qc(d.beta, d.detp)
+    g, bt, t = d.group[ks], d.batch[ks], d.true_dmp[kp]
+    m = to_m(probe_type_match(b, d.probe_type[kp]))
+    dmp = {
+        "batch ignored": score(dmp_ttest(m, g)[2], t),
+        "ComBat without group (naive)": score(dmp_ttest(combat_ls(m, bt, None), g)[2], t),
+        "ComBat with group protected": score(dmp_ttest(combat_ls(m, bt, g), g)[2], t),
+        "linear model with batch": score(dmp_linear(m, g, bt)[2], t),
+    }
+    r = np.random.default_rng(seed).permutation(g)
+    auc = {
+        "real labels, selection inside folds": cv_auc(m, g, leaky=False, seed=seed),
+        "real labels, selection on all data (leaky)": cv_auc(m, g, leaky=True, seed=seed),
+        "random labels, selection inside folds": cv_auc(m, r, leaky=False, seed=seed),
+        "random labels, selection on all data (leaky)": cv_auc(m, r, leaky=True, seed=seed),
+    }
+    return dmp, auc
+
+
+def summarise(runs):
+    out = {"dmp": {}, "classification_auc": {}}
+    for k in runs[0][0]:
+        for metric in ("recall", "fdr"):
+            v = [run[0][k][metric] for run in runs]
+            out["dmp"].setdefault(k, {})[metric] = [round(float(np.mean(v)), 3), round(float(np.std(v)), 3)]
+    for k in runs[0][1]:
+        v = [run[1][k] for run in runs]
+        out["classification_auc"][k] = [round(float(np.mean(v)), 3), round(float(np.std(v)), 3)]
+    return out
+
+
+# values are [mean, standard deviation] over the 10 seeds
+R["over_seeds"] = {
+    "default": summarise([analyse(s) for s in SEEDS]),
+    "strong_confounding": summarise([analyse(s, confound=0.4) for s in SEEDS]),
+    # weak signal: 25 true DMPs with small effects, closer to an underpowered real study
+    "weak_signal": summarise([analyse(s, frac_dmp=0.005, effect_range=(0.15, 0.35)) for s in SEEDS]),
+}
+
 # figure: PCA by batch before / after correction
 def pc(m):
     x = m - m.mean(0); u, s, vt = np.linalg.svd(x, full_matrices=False); return u[:, :2] * s[:2]
